@@ -1,0 +1,17 @@
+---
+- name: Check Installed Docker Package
+  hosts: local
+  gather_facts: false
+
+  tasks:
+    - name: Gather installed package information
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Display Docker CE package version
+      ansible.builtin.debug:
+        msg: >-
+          Docker CE version:
+          {{ ansible_facts.packages['docker-ce'][0].version
+          if 'docker-ce' in ansible_facts.packages
+          else 'Not installed' }}

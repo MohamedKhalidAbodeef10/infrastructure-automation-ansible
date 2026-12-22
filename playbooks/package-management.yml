@@ -1,0 +1,15 @@
+---
+- name: Manage Essential Infrastructure Packages
+  hosts: local
+  gather_facts: false
+
+  tasks:
+    - name: Ensure essential packages are installed
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - openssh-server
+          - firewalld
+        state: present
+        update_cache: false
+      become: true

@@ -1,0 +1,49 @@
+---
+- name: Linux System Information Report
+  hosts: local
+  gather_facts: true
+
+  tasks:
+
+    - name: Display operating system
+      ansible.builtin.debug:
+        msg: "Operating System: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+
+    - name: Display hostname
+      ansible.builtin.debug:
+        msg: "Hostname: {{ ansible_facts['hostname'] }}"
+
+    - name: Display kernel version
+      ansible.builtin.debug:
+        msg: "Kernel: {{ ansible_facts['kernel'] }}"
+
+    - name: Display processor information
+      ansible.builtin.debug:
+        msg: "CPU Architecture: {{ ansible_facts['architecture'] }}"
+
+    - name: Check system uptime
+      ansible.builtin.command: uptime -p
+      register: system_uptime
+      changed_when: false
+
+    - name: Display system uptime
+      ansible.builtin.debug:
+        msg: "{{ system_uptime.stdout }}"
+
+    - name: Check root filesystem usage
+      ansible.builtin.command: df -h /
+      register: disk_usage
+      changed_when: false
+
+    - name: Display disk information
+      ansible.builtin.debug:
+        msg: "{{ disk_usage.stdout_lines }}"
+
+    - name: Check memory information
+      ansible.builtin.command: free -h
+      register: memory_usage
+      changed_when: false
+
+    - name: Display memory information
+      ansible.builtin.debug:
+        msg: "{{ memory_usage.stdout_lines }}"
