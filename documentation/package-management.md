@@ -31,24 +31,24 @@ The playbook uses the Ansible `apt` module with:
 The playbook was validated using:
 
 - Ansible syntax check.
-- Ansible check mode.
-- Actual playbook execution.
-- Repeated execution to verify idempotency.
+- Package installation status verification using `dpkg-query`.
+- Actual playbook execution with privilege escalation.
 
 ## Results
 
-All three packages were already installed.
+All three packages were already installed before the playbook execution.
 
-Repeated playbook executions completed successfully with:
+The playbook completed successfully with:
 
+- `ok=1`
 - `changed=0`
 - `failed=0`
 
-This confirms that the playbook maintains the desired package state without unnecessary changes.
+This confirms that Ansible verified the desired package state without making unnecessary system changes.
 
 ## Lessons Learned
 
-- Ansible privilege escalation must be configured correctly.
+- Ansible privilege escalation requires valid administrative credentials.
 - The `become` mechanism provides administrative access when required.
 - The `apt` module supports declarative package management.
 - Idempotency is essential for reliable infrastructure automation.
