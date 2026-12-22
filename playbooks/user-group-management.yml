@@ -1,0 +1,26 @@
+---
+- name: Manage Linux Users and Groups
+  hosts: local
+  gather_facts: false
+
+  tasks:
+    - name: Ensure required groups exist
+      ansible.builtin.group:
+        name: "{{ item.name }}"
+        gid: "{{ item.gid }}"
+        state: present
+      loop: "{{ managed_groups }}"
+      become: true
+
+    - name: Ensure required users exist
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        uid: "{{ item.uid }}"
+        group: "{{ item.primary_group }}"
+        groups: "{{ item.supplementary_groups | join(',') }}"
+        append: false
+        shell: "{{ managed_user_shell }}"
+        state: present
+        create_home: true
+      loop: "{{ managed_users }}"
+      become: true

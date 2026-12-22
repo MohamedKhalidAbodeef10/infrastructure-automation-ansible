@@ -6,3 +6,59 @@ ssh_pubkey_authentication: "yes"
 ssh_max_auth_tries: 3
 ssh_client_alive_interval: 300
 ssh_client_alive_count_max: 2
+
+# User and Group Management
+
+managed_groups:
+  - name: sysadmins
+    gid: 1001
+  - name: developers
+    gid: 1002
+  - name: webadmins
+    gid: 1003
+  - name: backupops
+    gid: 1004
+
+  - name: sysadmin1
+    gid: 1005
+  - name: developer1
+    gid: 1006
+  - name: webadmin1
+    gid: 1007
+  - name: backup1
+    gid: 1008
+  - name: developer2
+    gid: 1009
+
+managed_users:
+  - name: sysadmin1
+    uid: 1001
+    primary_group: sysadmin1
+    supplementary_groups:
+      - sysadmins
+
+  - name: developer1
+    uid: 1002
+    primary_group: developer1
+    supplementary_groups:
+      - developers
+
+  - name: developer2
+    uid: 1005
+    primary_group: developer2
+    supplementary_groups:
+      - developers
+
+  - name: webadmin1
+    uid: 1003
+    primary_group: webadmin1
+    supplementary_groups:
+      - webadmins
+
+  - name: backup1
+    uid: 1004
+    primary_group: backup1
+    supplementary_groups:
+      - backupops
+
+managed_user_shell: /bin/bash
