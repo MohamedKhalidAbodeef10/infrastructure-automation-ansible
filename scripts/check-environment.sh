@@ -39,7 +39,7 @@ fi
 echo
 echo "[INFO] Checking project directories..."
 
-for dir in inventory playbooks roles documentation scripts files; do
+for dir in inventory playbooks roles documentation scripts; do
     if [[ -d "$dir" ]]; then
         echo "[PASS] $dir/"
     else
