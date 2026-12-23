@@ -1,0 +1,22 @@
+---
+- name: Manage Linux Firewall
+  hosts: local
+  gather_facts: false
+
+  tasks:
+    - name: Ensure firewalld is running and enabled
+      ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+      become: true
+
+    - name: Ensure required firewall services are allowed
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        zone: "{{ firewall_zone }}"
+        state: "{{ firewall_state }}"
+        permanent: "{{ firewall_permanent }}"
+        immediate: "{{ firewall_immediate }}"
+      loop: "{{ firewall_allowed_services }}"
+      become: true

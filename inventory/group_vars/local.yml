@@ -62,3 +62,15 @@ managed_users:
       - backupops
 
 managed_user_shell: /bin/bash
+
+# Firewall Management
+
+firewall_zone: public
+
+firewall_allowed_services:
+  - ssh
+  - dhcpv6-client
+
+firewall_state: enabled
+firewall_permanent: true
+firewall_immediate: true
