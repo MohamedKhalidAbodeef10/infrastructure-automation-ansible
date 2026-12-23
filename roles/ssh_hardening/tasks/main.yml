@@ -1,0 +1,117 @@
+---
+# Validation Mode
+- name: Generate SSH configuration for validation
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: "{{ ssh_config_output }}"
+    mode: "0600"
+  when: not ssh_deploy_config
+
+- name: Validate generated SSH configuration
+  ansible.builtin.command:
+    cmd: "sshd -t -f {{ ssh_config_output }}"
+  become: true
+  changed_when: false
+  when: not ssh_deploy_config
+
+
+# Prepare Isolated Validation Environment
+- name: Create temporary validation directory
+  ansible.builtin.file:
+    path: "{{ ssh_validation_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  when: ssh_prepare_deployment | bool
+
+- name: Create temporary SSH drop-in directory
+  ansible.builtin.file:
+    path: "{{ ssh_validation_dir }}/sshd_config.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  when: ssh_prepare_deployment | bool
+
+- name: Copy main SSH configuration for validation
+  ansible.builtin.copy:
+    src: "{{ ssh_main_config }}"
+    dest: "{{ ssh_validation_dir }}/sshd_config"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: ssh_prepare_deployment | bool
+
+- name: Find existing SSH drop-in configuration files
+  ansible.builtin.find:
+    paths: "{{ ssh_dropin_dir }}"
+    patterns: "*.conf"
+    file_type: file
+  register: ssh_existing_dropins
+  become: true
+  when: ssh_prepare_deployment | bool
+
+- name: Copy existing SSH drop-in configuration files
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ ssh_validation_dir }}/sshd_config.d/{{ item.path | basename }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ ssh_existing_dropins.files }}"
+  become: true
+  when: ssh_prepare_deployment | bool
+
+- name: Generate candidate SSH configuration in validation directory
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: "{{ ssh_validation_dir }}/sshd_config.d/00-security-hardening.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: ssh_prepare_deployment | bool
+
+- name: Redirect SSH Include to temporary validation directory
+  ansible.builtin.lineinfile:
+    path: "{{ ssh_validation_dir }}/sshd_config"
+    regexp: '^Include[ \t]+{{ ssh_dropin_dir | regex_escape }}/\*\.conf[ \t]*$'
+    line: "Include {{ ssh_validation_dir }}/sshd_config.d/*.conf"
+  become: true
+  when: ssh_prepare_deployment | bool
+
+- name: Validate complete SSH configuration
+  ansible.builtin.command:
+    cmd: "/usr/sbin/sshd -t -f {{ ssh_validation_dir }}/sshd_config"
+  become: true
+  changed_when: false
+  when: ssh_prepare_deployment | bool
+
+
+# Live Deployment
+- name: Require successful pre-deployment validation
+  ansible.builtin.assert:
+    that:
+      - ssh_prepare_deployment | bool
+    fail_msg: "SSH deployment blocked: pre-deployment validation must be enabled."
+    success_msg: "Pre-deployment validation is enabled."
+  when: ssh_deploy_config | bool
+
+- name: Deploy SSH server configuration
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: "{{ ssh_config_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+    validate: "/usr/sbin/sshd -t -f %s"
+  become: true
+  notify: Reload SSH service
+  when: ssh_deploy_config | bool

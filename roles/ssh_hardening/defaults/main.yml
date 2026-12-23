@@ -1,0 +1,22 @@
+---
+# SSH Server Configuration
+
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_pubkey_authentication: "yes"
+
+ssh_max_auth_tries: 6
+ssh_client_alive_interval: 0
+ssh_client_alive_count_max: 3
+
+# Deployment Settings
+ssh_prepare_deployment: false
+ssh_deploy_config: false
+ssh_config_output: /tmp/ansible-sshd_config
+ssh_config_path: /etc/ssh/sshd_config.d/00-security-hardening.conf
+ssh_service_name: ssh
+
+# Pre-deployment Validation
+ssh_validation_dir: /tmp/ansible-ssh-validation
+ssh_main_config: /etc/ssh/sshd_config
+ssh_dropin_dir: /etc/ssh/sshd_config.d

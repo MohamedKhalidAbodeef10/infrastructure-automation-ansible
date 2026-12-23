@@ -1,0 +1,7 @@
+---
+- name: Configure SSH using Ansible Role
+  hosts: local
+  gather_facts: false
+
+  roles:
+    - ssh_hardening
